@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TUFFL — The League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+/* ─── HOW TO UPDATE THIS SITE ─────────────────────────────────────────────────
+   1. In your Google Sheet, go to File → Share → Publish to web
+   2. Choose "Entire Document" and "CSV" format, click Publish
+   3. Replace SHEET_ID below with your actual spreadsheet ID
+      (it's the long string in your sheet URL between /d/ and /edit)
+   4. Replace each GID with the correct sheet tab IDs from your URL
+      (click each tab, look for "gid=XXXXXXX" in the URL)
+   5. Host this file on GitHub Pages / Netlify — it'll auto-fetch fresh data
+      every time someone loads the page.
+──────────────────────────────────────────────────────────────────────────────── */
+
+:root{
+  --gold:#E8B84B;--gold-dim:#7a5e1a;--green:#3DB88A;--red:#E05252;--pink:#D4537E;--blue:#4A90D9;
+  --bg:#0A0B0E;--bg2:#111318;--bg3:#181C22;--bg4:#1E232C;
+  --border:#ffffff0f;--border2:#ffffff18;
+  --text:#E8EAF0;--text2:#8A93AA;--text3:#525A70;
+  --font-display:'Barlow Condensed',sans-serif;--font-body:'Barlow',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:14px;min-height:100vh;line-height:1.5}
+nav{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:stretch;padding:0 1.25rem;position:sticky;top:0;z-index:100;gap:0;flex-wrap:wrap}
+.nav-brand{font-family:var(--font-display);font-size:18px;font-weight:800;letter-spacing:.08em;color:var(--gold);display:flex;align-items:center;padding-right:1.25rem;margin-right:.5rem;border-right:1px solid var(--border);text-transform:uppercase}
+.nav-brand span{color:var(--text2);font-weight:400}
+.nav-links{display:flex;flex-wrap:wrap}
+.nl{padding:.75rem .9rem;font-family:var(--font-display);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;display:flex;align-items:center;gap:5px}
+.nl:hover{color:var(--text)}.nl.active{color:var(--gold);border-bottom-color:var(--gold)}
+.nl i{font-size:14px}
+.page{display:none;padding:1.25rem;max-width:1100px;margin:0 auto}.page.active{display:block}
+h1{font-family:var(--font-display);font-size:28px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+h2{font-family:var(--font-display);font-size:18px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text);margin-bottom:.9rem}
+.label{font-family:var(--font-display);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text2)}
+.hero{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:1.5rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.hero-eyebrow{font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.hero h1{font-size:26px;line-height:1.1}
+.hero-sub{font-size:12px;color:var(--text2);margin-top:5px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-family:var(--font-display);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:4px;border:1px solid}
+.badge-gold{background:#2a2010;color:var(--gold);border-color:var(--gold-dim)}
+.badge-green{background:#0d2e22;color:var(--green);border-color:#1a5c42}
+.badge-muted{background:var(--bg3);color:var(--text2);border-color:var(--border)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-bottom:1.25rem}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.85rem;margin-bottom:1.25rem}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem;margin-bottom:1.25rem}
+.metric{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1rem}
+.metric .label{margin-bottom:6px;display:block}
+.metric-val{font-family:var(--font-display);font-size:22px;font-weight:700;letter-spacing:.02em;color:var(--text)}
+.metric-val.gold{color:var(--gold)}.metric-val.green{color:var(--green)}.metric-val.red{color:var(--red)}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.1rem;margin-bottom:1rem}
+.card.no-pad{padding:0}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:7px 10px;font-family:var(--font-display);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);border-bottom:1px solid var(--border)}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#ffffff04}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;flex-shrink:0}
+.av-sm{width:26px;height:26px;font-size:9px}.av-md{width:34px;height:34px;font-size:12px}.av-lg{width:60px;height:60px;font-size:20px}
+select{background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:6px 11px;font-size:12px;font-family:var(--font-body);cursor:pointer}
+.op{background:var(--bg3);border:1px solid var(--border2);border-radius:5px;padding:4px 10px;font-family:var(--font-display);font-size:12px;font-weight:700;text-align:center}
+.op.fav{color:var(--gold);border-color:var(--gold-dim)}.op.dog{color:var(--text2)}.op.even{color:var(--green)}
+.h2h-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)}
+.h2h-row:last-child{border-bottom:none}
+.wk-bars{display:flex;gap:3px;align-items:flex-end;height:64px;margin-top:.5rem}
+.wk-col{display:flex;flex-direction:column;align-items:center;flex:1}
+.wk-cnt{font-size:8px;color:var(--text2);margin-bottom:2px}
+.wk-fill{border-radius:2px 2px 0 0;min-height:3px;width:100%}
+.wk-lbl{font-family:var(--font-display);font-size:8px;font-weight:600;color:var(--text3);margin-top:3px}
+.pfbar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.pfbar-label{font-size:11px;color:var(--text2);width:68px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfbar-bg{flex:1;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.pfbar-fill{height:100%;border-radius:2px}
+.pfbar-val{font-size:11px;color:var(--text);width:46px;text-align:right;font-family:var(--font-display);font-weight:600}
+.champ-row{display:flex;align-items:center;gap:0;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
+.champ-row:last-child{border-bottom:none}
+.mcard{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:.85rem;margin-bottom:.6rem}
+.st{font-family:var(--font-display);font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:3px;border:1px solid}
+.st-in{background:#0d2e22;color:var(--green);border-color:#1a5c42}
+.st-bb{background:#2a2010;color:#EF9F27;border-color:#7a5010}
+.st-out{background:#2a1515;color:var(--red);border-color:#7a2020}
+.pr-champion{color:var(--gold);font-weight:600}.pr-runner{color:var(--pink)}.pr-yes{color:var(--green)}.pr-no{color:var(--text3)}
+.team-hdr{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:1.25rem;margin-bottom:1rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
+.stat-pills{display:flex;gap:1rem;flex-wrap:wrap;margin-top:6px}
+.sp{font-size:11px;color:var(--text2)}.sp span{color:var(--text);font-weight:500}
+.sb-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem}
+.sb-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.85rem}
+.sb-card .label{margin-bottom:5px;display:block}
+.sb-year{font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--gold)}
+.sb-rec{font-size:13px;font-weight:500;margin-top:2px}
+.sb-detail{font-size:11px;color:var(--text2);margin-top:3px}
+.wk-header{font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);padding:6px 0 3px}
+.yr-champion td:first-child{border-left:2px solid var(--gold)}
+.yr-runner td:first-child{border-left:2px solid var(--pink)}
+
+/* LOADING STATE */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;gap:1rem;color:var(--text2)}
+.spinner{width:32px;height:32px;border:2px solid var(--border2);border-top-color:var(--gold);border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-box{background:#2a1515;border:1px solid #7a2020;border-radius:10px;padding:1.25rem;color:var(--red);font-size:13px;line-height:1.6}
+.error-box code{background:var(--bg3);padding:2px 6px;border-radius:4px;font-size:11px;color:var(--text2)}
+.sync-badge{font-size:10px;color:var(--text3);font-family:var(--font-display);letter-spacing:.04em}
+.sync-badge.ok{color:var(--green)}.sync-badge.err{color:var(--red)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">TUFFL<span>&nbsp;League</span></div>
+  <div class="nav-links">
+    <div class="nl active" onclick="go('home',this)"><i class="ti ti-home"></i> Home</div>
+    <div class="nl" onclick="go('odds',this)"><i class="ti ti-currency-dollar"></i> Odds</div>
+    <div class="nl" onclick="go('standings',this)"><i class="ti ti-trophy"></i> Standings</div>
+    <div class="nl" onclick="go('schedule',this)"><i class="ti ti-calendar"></i> Schedule</div>
+    <div class="nl" onclick="go('teams',this)"><i class="ti ti-users"></i> Teams</div>
+    <div class="nl" onclick="go('h2h',this)"><i class="ti ti-chart-bar"></i> H2H</div>
+    <div class="nl" onclick="go('history',this)"><i class="ti ti-archive"></i> History</div>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="pg-home" class="page active">
+  <div class="hero">
+    <div>
+      <div class="hero-eyebrow" id="hero-eyebrow">Loading season data…</div>
+      <h1>The Ultimate<br>Fantasy Football League</h1>
+      <div class="hero-sub" id="hero-sub">Est. 2011 &nbsp;·&nbsp; 12 teams</div>
+    </div>
+    <div class="badges" id="hero-badges"><span class="badge badge-muted">Loading…</span></div>
+  </div>
+  <div class="g4" id="home-metrics">
+    <div class="metric"><span class="label">Loading</span><div class="metric-val">—</div></div>
+    <div class="metric"><span class="label">Loading</span><div class="metric-val">—</div></div>
+    <div class="metric"><span class="label">Loading</span><div class="metric-val">—</div></div>
+    <div class="metric"><span class="label">Loading</span><div class="metric-val">—</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><h2>Current standings</h2><div id="home-standings"><div class="loading"><div class="spinner"></div><span>Fetching from Google Sheets…</span></div></div></div>
+    <div class="card"><h2>All-time points leaders</h2><div id="home-pf"><div class="loading"><div class="spinner"></div></div></div></div>
+  </div>
+  <div class="card"><h2>Championship history</h2><div id="home-champs"><div class="loading"><div class="spinner"></div></div></div></div>
+  <div style="margin-top:.5rem;text-align:right"><span class="sync-badge" id="sync-status">Syncing with Google Sheets…</span></div>
+</div>
+
+<!-- ODDS -->
+<div id="pg-odds" class="page">
+  <h2>Playoff betting lines</h2>
+  <div class="card"><div style="display:flex;gap:6px;margin-bottom:.85rem" class="label"><div style="flex:1">Matchup</div><div style="width:55px;text-align:center">ML Fav</div><div style="width:55px;text-align:center">ML Dog</div><div style="width:55px;text-align:center">Spread</div><div style="width:58px;text-align:right">O/U</div></div><div id="odds-board"><div class="loading"><div class="spinner"></div></div></div></div>
+  <h2>Championship futures</h2>
+  <div class="g3" id="futures"><div class="loading"><div class="spinner"></div></div></div>
+  <div class="card" style="margin-top:.75rem"><h2>All-time playoff win %</h2><div id="playoff-pct"><div class="loading"><div class="spinner"></div></div></div></div>
+</div>
+
+<!-- STANDINGS -->
+<div id="pg-standings" class="page">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:.9rem;flex-wrap:wrap">
+    <h2 style="margin-bottom:0">Standings</h2>
+    <select id="season-sel" onchange="renderStandings()"></select>
+    <span class="sync-badge ok" id="standings-sync"></span>
+  </div>
+  <div class="card no-pad" style="overflow:hidden"><table><thead><tr><th>#</th><th>Team</th><th>W-L</th><th>PF</th><th>PA</th><th>Streak</th><th>Status</th></tr></thead><tbody id="stbl-body"><tr><td colspan="7"><div class="loading"><div class="spinner"></div></div></td></tr></tbody></table></div>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:.75rem;font-size:11px;color:var(--text2)">
+    <span><span class="st st-in">Playoffs</span> &nbsp;Top 6</span>
+    <span><span class="st st-bb">Bubble</span> &nbsp;7th–8th</span>
+    <span><span class="st st-out">Out</span> &nbsp;Eliminated</span>
+  </div>
+</div>
+
+<!-- SCHEDULE -->
+<div id="pg-schedule" class="page">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:.9rem;flex-wrap:wrap">
+    <h2 style="margin-bottom:0">Schedule</h2>
+    <select id="sched-year" onchange="initSchedWks();renderSched()"></select>
+    <select id="sched-wk" onchange="renderSched()"><option value="all">All weeks</option></select>
+  </div>
+  <div id="sched-out"><div class="loading"><div class="spinner"></div></div></div>
+</div>
+
+<!-- TEAMS -->
+<div id="pg-teams" class="page">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:.9rem;flex-wrap:wrap">
+    <h2 style="margin-bottom:0">Team pages</h2>
+    <select id="team-sel" onchange="renderTeam()"></select>
+  </div>
+  <div id="team-out"><div class="loading"><div class="spinner"></div></div></div>
+</div>
+
+<!-- H2H -->
+<div id="pg-h2h" class="page">
+  <h2>Head-to-head history</h2>
+  <div style="display:flex;gap:10px;align-items:center;margin-bottom:.9rem;flex-wrap:wrap">
+    <select id="h2h-t1" onchange="renderH2H()"></select>
+    <span style="color:var(--text3);font-family:var(--font-display);font-weight:700;font-size:13px">VS</span>
+    <select id="h2h-t2" onchange="renderH2H()"></select>
+  </div>
+  <div id="h2h-out"><div class="loading"><div class="spinner"></div></div></div>
+</div>
+
+<!-- HISTORY -->
+<div id="pg-history" class="page">
+  <h2>League records & all-time history</h2>
+  <div class="g2">
+    <div class="card"><h2>Championships</h2><div id="hist-champs"><div class="loading"><div class="spinner"></div></div></div></div>
+    <div class="card"><h2>All-time regular season win %</h2><div id="hist-winpct"><div class="loading"><div class="spinner"></div></div></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><h2>Most playoff appearances</h2><div id="hist-playoffs"><div class="loading"><div class="spinner"></div></div></div></div>
+    <div class="card"><h2>Single-game records</h2><div id="hist-records"></div></div>
+  </div>
+  <div class="card"><h2>Full championship history</h2><div id="hist-full-champs"><div class="loading"><div class="spinner"></div></div></div></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+//  ⚙️  CONFIGURATION — UPDATE THESE VALUES
+// ══════════════════════════════════════════════════════════════════════════════
+
+const SHEET_ID = "1huz9HvuWG9zheOEttcREZFqjYAGs5CAA3ToQ_VnACXM";
+
+// Tab names — these must match your actual sheet tab names exactly
+// To find: look at the tabs at the bottom of your Google Sheet
+const TABS = {
+  regular_season: "Regular Season History",   // Tab with all regular season game results
+  playoffs:       "Playoffs History",         // Tab with all playoff game results
+  // Optional: if you have a dedicated current-season tab, add it here
+  // current_season: "2026 Season",
+};
+
+// Current teams (excludes alumni like Aaron, Rock who left)
+const CURRENT_TEAMS = ["Basso","Bernie","Big Ski","Birnbaum","Briegel","Eddie","Jeff","Mark","Noah","Raff","Sammy","Tom"];
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  TEAM COLORS & UTILS
+// ══════════════════════════════════════════════════════════════════════════════
+const TC={Eddie:"#E05252",Sammy:"#3DB88A",Basso:"#E8B84B",Noah:"#4A90D9",Bernie:"#D4537E","Big Ski":"#EF9F27",Jeff:"#9B8FE0",Mark:"#5AAD5A",Tom:"#D07040",Birnbaum:"#777E94",Briegel:"#3DB88A",Raff:"#60B8D4",Aaron:"#aaa",Rock:"#aaa",Schwazz:"#aaa"};
+const TB={Eddie:"#2a0f0f",Sammy:"#0d2e22",Basso:"#2a2010",Noah:"#0d1e35",Bernie:"#2a0f1e","Big Ski":"#2a1a00",Jeff:"#1a1535",Mark:"#173404",Tom:"#1a0f08",Birnbaum:"#1a1a18",Briegel:"#0d2e22",Raff:"#0d1e2a",Aaron:"#1a1a1a",Rock:"#1a1a1a",Schwazz:"#1a1a1a"};
+const tc=n=>TC[n]||"#8A93AA";
+const tb=n=>TB[n]||"#1E232C";
+const ini=n=>n?n.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase():"?";
+function av(name,size='sm'){return `<div class="av av-${size}" style="background:${tb(name)};color:${tc(name)}">${ini(name)}</div>`;}
+function recColor(rec){if(!rec)return'var(--text2)';const[w,l]=rec.split('-').map(Number);return w>l?'var(--green)':w<l?'var(--red)':'var(--text2)';}
+function go(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nl').forEach(n=>n.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  GOOGLE SHEETS CSV FETCHER
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Fetches a published Google Sheet tab as CSV and parses it into row objects
+async function fetchSheetCSV(tabName) {
+  // URL format for published Google Sheets CSV export
+  const encodedTab = encodeURIComponent(tabName);
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodedTab}`;
+  
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status} fetching tab "${tabName}"`);
+  const text = await res.text();
+  return parseCSV(text);
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  if (lines.length < 2) return [];
+  const headers = parseCSVLine(lines[0]);
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const vals = parseCSVLine(lines[i]);
+    if (vals.every(v => !v.trim())) continue; // skip blank rows
+    const obj = {};
+    headers.forEach((h, j) => { obj[h.trim()] = (vals[j] || '').trim(); });
+    rows.push(obj);
+  }
+  return rows;
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') {
+      if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+      else inQ = !inQ;
+    } else if (c === ',' && !inQ) { result.push(cur); cur = ''; }
+    else cur += c;
+  }
+  result.push(cur);
+  return result;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  DATA PROCESSING
+//  Converts raw CSV rows into the structured data the site needs
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Global processed data store
+let DATA = {
+  regRows: [],       // raw regular season rows
+  playoffRows: [],   // raw playoff rows
+  seasons: {},       // { year: { team: { w, l, pf, pa } } }
+  alltime: {},       // { team: { w, l, pf, pa, champs, runner_ups, playoff_apps } }
+  scheduleByYear: {},// { year: { week: [ matchup, ... ] } }
+  playoffs: [],      // [ { year, round, winner, loser, wscore, lscore } ]
+  champs: [],        // [ { year, winner, loser, wscore, lscore } ]
+  teamData: {},      // full per-team stats
+  availableYears: [],
+  currentYear: null,
+  lastUpdated: null,
+};
+
+function processData(regRows, playoffRows) {
+  const seasons = {};
+  const scheduleByYear = {};
+  const alltime = {};
+  
+  // Helper: ensure team entry exists
+  const ensureTeam = (team, year) => {
+    if (!seasons[year]) seasons[year] = {};
+    if (!seasons[year][team]) seasons[year][team] = { w:0, l:0, pf:0, pa:0 };
+    if (!alltime[team]) alltime[team] = { w:0, l:0, pf:0, pa:0, champs:0, runner_ups:0, playoff_apps:0, playoff_years:new Set(), best_score:0, worst_score:9999, best_opp:'', worst_opp:'', wins_by_week:{}, h2h_reg:{}, h2h_playoff:{}, seasons_detail:[] };
+  };
+
+  // Process regular season rows
+  // Expected columns: Winning Owner, Winning Score, Losing Owner, Losing Score, Year, Week
+  for (const row of regRows) {
+    const winner = row['Winning Owner'] || row['Winner'] || '';
+    const loser = row['Losing Owner'] || row['Loser'] || '';
+    const wscore = parseFloat(row['Winning Score'] || row['WScore'] || 0);
+    const lscore = parseFloat(row['Losing Score'] || row['LScore'] || 0);
+    const year = parseInt(row['Year'] || 0);
+    const week = parseInt(row['Week'] || 0);
+    if (!winner || !loser || !year || !week || isNaN(wscore) || isNaN(lscore)) continue;
+
+    ensureTeam(winner, year);
+    ensureTeam(loser, year);
+
+    // Season records
+    seasons[year][winner].w++;
+    seasons[year][winner].pf += wscore;
+    seasons[year][winner].pa += lscore;
+    seasons[year][loser].l++;
+    seasons[year][loser].pf += lscore;
+    seasons[year][loser].pa += wscore;
+
+    // Schedule
+    if (!scheduleByYear[year]) scheduleByYear[year] = {};
+    if (!scheduleByYear[year][week]) scheduleByYear[year][week] = [];
+    scheduleByYear[year][week].push({ w: winner, l: loser, ws: wscore, ls: lscore });
+
+    // All-time
+    alltime[winner].w++;
+    alltime[winner].pf += wscore;
+    alltime[winner].pa += lscore;
+    alltime[loser].l++;
+    alltime[loser].pf += lscore;
+    alltime[loser].pa += wscore;
+
+    // Best/worst scores
+    if (wscore > alltime[winner].best_score) { alltime[winner].best_score = wscore; alltime[winner].best_opp = loser; }
+    if (lscore < alltime[loser].worst_score) { alltime[loser].worst_score = lscore; alltime[loser].worst_opp = winner; }
+    if (lscore > alltime[loser].best_score) { alltime[loser].best_score = lscore; alltime[loser].best_opp = winner; }
+    if (wscore < alltime[winner].worst_score) { alltime[winner].worst_score = wscore; alltime[winner].worst_opp = loser; }
+
+    // Wins by week
+    if (!alltime[winner].wins_by_week[week]) alltime[winner].wins_by_week[week] = 0;
+    alltime[winner].wins_by_week[week]++;
+
+    // H2H reg season
+    if (!alltime[winner].h2h_reg[loser]) alltime[winner].h2h_reg[loser] = {w:0,l:0};
+    if (!alltime[loser].h2h_reg[winner]) alltime[loser].h2h_reg[winner] = {w:0,l:0};
+    alltime[winner].h2h_reg[loser].w++;
+    alltime[loser].h2h_reg[winner].l++;
+  }
+
+  // Process playoff rows
+  // Expected columns: Winning Owner, Winning Seed, Winning Score, Losing Owner, Losing Seed, Losing Score, Year, Round
+  const champsByYear = {};
+  const playoffProcessed = [];
+  for (const row of playoffRows) {
+    const winner = row['Winning Owner'] || '';
+    const loser = row['Losing Owner'] || '';
+    const wscore = parseFloat(row['Winning Score'] || 0);
+    const lscore = parseFloat(row['Losing Score'] || 0);
+    const year = parseInt(row['Year'] || 0);
+    const round = (row['Round'] || '').trim();
+    if (!winner || !loser || !year || isNaN(wscore) || isNaN(lscore)) continue;
+    playoffProcessed.push({ year, round, winner, loser, wscore, lscore });
+
+    ensureTeam(winner, year);
+    ensureTeam(loser, year);
+
+    alltime[winner].playoff_years.add(year);
+    alltime[loser].playoff_years.add(year);
+    if (!alltime[winner].h2h_playoff) alltime[winner].h2h_playoff = {};
+    if (!alltime[loser].h2h_playoff) alltime[loser].h2h_playoff = {};
+    if (!alltime[winner].h2h_playoff[loser]) alltime[winner].h2h_playoff[loser] = {w:0,l:0};
+    if (!alltime[loser].h2h_playoff[winner]) alltime[loser].h2h_playoff[winner] = {w:0,l:0};
+    alltime[winner].h2h_playoff[loser].w++;
+    alltime[loser].h2h_playoff[winner].l++;
+
+    if (round === 'Finals' && loser) {
+      champsByYear[year] = { year, winner, loser, wscore, lscore };
+      if (alltime[winner]) alltime[winner].champs++;
+      if (alltime[loser]) alltime[loser].runner_ups++;
+    }
+  }
+
+  // Playoff apps
+  for (const [team, at] of Object.entries(alltime)) {
+    at.playoff_apps = at.playoff_years.size;
+  }
+
+  // Build per-season detail for each team
+  const availableYears = Object.keys(seasons).map(Number).sort((a,b)=>b-a);
+  for (const [team, at] of Object.entries(alltime)) {
+    at.seasons_detail = [];
+    for (const year of availableYears.slice().reverse()) {
+      const s = seasons[year]?.[team];
+      if (!s || s.w+s.l === 0) continue;
+      const gp = s.w + s.l;
+      let result = 'No';
+      for (const pr of playoffProcessed) {
+        if (pr.year === year && pr.round === 'Finals' && pr.winner === team) { result = 'Champion'; break; }
+        if (pr.year === year && pr.round === 'Finals' && pr.loser === team) { result = 'Runner-up'; break; }
+      }
+      if (result === 'No') {
+        for (const pr of playoffProcessed) {
+          if (pr.year === year && (pr.winner === team || pr.loser === team)) { result = 'Yes'; break; }
+        }
+      }
+      at.seasons_detail.push({ year, w:s.w, l:s.l, pct:gp>0?s.w/gp:0, pf:Math.round(s.pf*100)/100, pa:Math.round(s.pa*100)/100, result });
+    }
+    // Fix best/worst
+    at.best_score = Math.round(at.best_score * 100) / 100;
+    at.worst_score = Math.round(at.worst_score * 100) / 100;
+    at.total_pf = Math.round(at.pf * 100) / 100;
+    at.ppg = at.w+at.l>0 ? Math.round(at.pf/(at.w+at.l)*100)/100 : 0;
+    // Playoff W/L
+    let pw=0,pl=0;
+    for (const pr of playoffProcessed) {
+      if (pr.winner===team) pw++;
+      else if (pr.loser===team) pl++;
+    }
+    at.playoff_w = pw;
+    at.playoff_l = pl;
+    at.playoff_pct = pw+pl>0 ? Math.round(pw/(pw+pl)*1000)/1000 : 0;
+    // Format H2H as strings
+    const h2hreg={}, h2hpl={};
+    for (const [opp,rec] of Object.entries(at.h2h_reg||{})) h2hreg[opp]=`${rec.w}-${rec.l}`;
+    for (const [opp,rec] of Object.entries(at.h2h_playoff||{})) h2hpl[opp]=`${rec.w}-${rec.l}`;
+    at.h2h_reg_str = h2hreg;
+    at.h2h_playoff_str = h2hpl;
+    at.reg_w = at.w;
+    at.reg_l = at.l;
+    at.reg_pct = at.w+at.l>0?Math.round(at.w/(at.w+at.l)*1000)/1000:0;
+    at.total_games = at.w+at.l;
+  }
+
+  const champs = Object.values(champsByYear).sort((a,b)=>a.year-b.year);
+  const currentYear = availableYears[0];
+
+  return { seasons, scheduleByYear, alltime, champs, availableYears, currentYear, playoffs: playoffProcessed };
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  RENDER FUNCTIONS
+// ══════════════════════════════════════════════════════════════════════════════
+
+function getStreakFromSeason(year, team) {
+  const sched = DATA.scheduleByYear[year] || {};
+  const results = [];
+  Object.keys(sched).map(Number).sort((a,b)=>a-b).forEach(wk => {
+    sched[wk].forEach(m => {
+      if (m.w === team) results.push('W');
+      else if (m.l === team) results.push('L');
+    });
+  });
+  if (!results.length) return 'W0';
+  const last = results[results.length-1];
+  let c=0;
+  for (let i=results.length-1;i>=0;i--) { if(results[i]===last)c++; else break; }
+  return last+c;
+}
+
+function renderHome() {
+  const { champs, alltime, seasons, currentYear } = DATA;
+  const lastChamp = champs[champs.length-1];
+  
+  document.getElementById('hero-eyebrow').textContent = `${currentYear} Season`;
+  document.getElementById('hero-sub').textContent = `14+ seasons · Est. 2011 · 12 teams · 1 throne`;
+  document.getElementById('hero-badges').innerHTML = lastChamp
+    ? `<span class="badge badge-gold"><i class="ti ti-trophy" style="font-size:10px"></i> ${lastChamp.winner} — ${lastChamp.year} Champion</span><span class="badge badge-muted">Season ${currentYear-2010}</span>`
+    : `<span class="badge badge-muted">Loading…</span>`;
+
+  // Standings for current year
+  const curSeason = seasons[currentYear] || {};
+  const sorted = Object.entries(curSeason)
+    .filter(([t]) => CURRENT_TEAMS.includes(t))
+    .sort((a,b)=>(b[1].w-b[1].l)-(a[1].w-a[1].l)||(b[1].pf-a[1].pf));
+
+  document.getElementById('home-standings').innerHTML = sorted.map(([ t, d], i) => `
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span style="font-family:var(--font-display);font-size:11px;font-weight:700;color:${i<2?'var(--gold)':'var(--text3)'};width:18px">${i+1}</span>
+      ${av(t)}<span style="flex:1;font-size:13px">${t}</span>
+      <span style="font-family:var(--font-display);font-size:12px;font-weight:700;color:var(--green)">${d.w}-${d.l}</span>
+      <span style="font-size:11px;color:var(--text2)">${d.pf.toFixed(1)}</span>
+    </div>`).join('');
+
+  // PF leaders all-time (current teams only)
+  const pfSorted = Object.entries(alltime)
+    .filter(([t]) => CURRENT_TEAMS.includes(t))
+    .sort((a,b)=>b[1].total_pf-a[1].total_pf);
+  const mx = pfSorted[0]?.[1]?.total_pf || 1;
+  document.getElementById('home-pf').innerHTML = pfSorted.slice(0,8).map(([t,d]) => `
+    <div class="pfbar-row"><div class="pfbar-label">${t}</div>
+    <div class="pfbar-bg"><div class="pfbar-fill" style="width:${(d.total_pf/mx*100).toFixed(1)}%;background:${tc(t)}"></div></div>
+    <div class="pfbar-val">${(d.total_pf/1000).toFixed(1)}k</div></div>`).join('');
+
+  document.getElementById('home-champs').innerHTML = champs.slice().reverse().map(c => `
+    <div class="champ-row">
+      <span style="font-family:var(--font-display);font-size:11px;font-weight:700;color:var(--text3);width:36px">${c.year}</span>
+      <div style="display:flex;align-items:center;gap:7px;flex:1">${av(c.winner)}<span style="font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--gold)">${c.winner}</span></div>
+      <span style="font-size:11px;color:var(--text2)">def. ${c.loser} <span style="font-family:var(--font-display);font-weight:600">${c.wscore.toFixed(2)}–${c.lscore.toFixed(2)}</span></span>
+    </div>`).join('');
+
+  // Hero metrics
+  const mostWins = Object.entries(alltime).filter(([t])=>CURRENT_TEAMS.includes(t)).sort((a,b)=>b[1].champs-a[1].champs)[0];
+  const topPPG = Object.entries(alltime).filter(([t])=>CURRENT_TEAMS.includes(t)&&t[1]&&t[1].ppg>80).sort((a,b)=>b[1].ppg-a[1].ppg)[0];
+  const recScore = Object.entries(alltime).filter(([t])=>CURRENT_TEAMS.includes(t)).sort((a,b)=>b[1].best_score-a[1].best_score)[0];
+  document.getElementById('home-metrics').innerHTML = `
+    <div class="metric"><span class="label">${currentYear} champion</span><div class="metric-val gold">${lastChamp?.winner||'TBD'}</div></div>
+    <div class="metric"><span class="label">Most titles</span><div class="metric-val">${mostWins?mostWins[0]:'—'} <span style="font-size:14px;color:var(--text2)">×${mostWins?mostWins[1].champs:0}</span></div></div>
+    <div class="metric"><span class="label">${currentYear} reg season leaders</span><div class="metric-val" style="font-size:16px">${sorted.slice(0,2).map(([t])=>t).join(' & ')}</div></div>
+    <div class="metric"><span class="label">All-time record score</span><div class="metric-val gold">${recScore?recScore[1].best_score:'—'}</div><div class="metric-sub">${recScore?recScore[0]:''}</div></div>`;
+}
+
+function renderStandings() {
+  const yr = parseInt(document.getElementById('season-sel').value);
+  const { seasons, scheduleByYear } = DATA;
+  const curSeason = seasons[yr] || {};
+  const sorted = Object.entries(curSeason)
+    .filter(([t])=>CURRENT_TEAMS.includes(t))
+    .sort((a,b)=>(b[1].w-b[1].l)-(a[1].w-a[1].l)||(b[1].pf-a[1].pf));
+  document.getElementById('stbl-body').innerHTML = sorted.map(([t,d],i) => {
+    const r=i+1;
+    const st=r<=4?'<span class="st st-in">Playoffs</span>':r<=6?'<span class="st st-bb">Bubble</span>':'<span class="st st-out">Out</span>';
+    const s=getStreakFromSeason(yr,t); const sc=s.startsWith('W')?'var(--green)':'var(--red)';
+    return `<tr><td style="font-family:var(--font-display);font-weight:700;color:${r<=3?'var(--gold)':'var(--text3)'}">${r}</td>
+      <td><div style="display:flex;align-items:center;gap:8px">${av(t)}<span>${t}</span></div></td>
+      <td style="font-family:var(--font-display);font-weight:700;color:var(--green)">${d.w}-${d.l}</td>
+      <td>${d.pf.toFixed(1)}</td><td style="color:var(--text2)">${d.pa.toFixed(1)}</td>
+      <td style="font-family:var(--font-display);font-weight:700;color:${sc}">${s}</td><td>${st}</td></tr>`;
+  }).join('');
+}
+
+function initSchedWks() {
+  const yr = parseInt(document.getElementById('sched-year').value);
+  const weeks = Object.keys(DATA.scheduleByYear[yr]||{}).map(Number).sort((a,b)=>a-b);
+  const sel=document.getElementById('sched-wk');
+  sel.innerHTML='<option value="all">All weeks</option>';
+  weeks.forEach(w=>{const o=document.createElement('option');o.value=w;o.textContent='Week '+w;sel.appendChild(o);});
+}
+
+function renderSched() {
+  const yr = parseInt(document.getElementById('sched-year').value);
+  const wk = document.getElementById('sched-wk').value;
+  const sched = DATA.scheduleByYear[yr] || {};
+  const weeks = wk==='all'?Object.keys(sched).map(Number).sort((a,b)=>a-b):[parseInt(wk)];
+  document.getElementById('sched-out').innerHTML = weeks.map(w => `
+    <div class="wk-header">Week ${w}</div>
+    ${(sched[w]||[]).map(m=>`
+      <div class="mcard">
+        <div style="display:flex;align-items:center">
+          <div style="flex:1;display:flex;align-items:center;gap:8px">${av(m.w)}<span style="font-size:13px;font-weight:500;color:var(--gold)">${m.w}</span></div>
+          <div style="min-width:100px;text-align:center;font-family:var(--font-display)">
+            <span style="font-size:18px;font-weight:800;color:var(--gold)">${m.ws.toFixed(1)}</span>
+            <span style="color:var(--text3);font-size:14px"> – </span>
+            <span style="font-size:18px;font-weight:800;color:var(--text3)">${m.ls.toFixed(1)}</span>
+          </div>
+          <div style="flex:1;display:flex;align-items:center;gap:8px;justify-content:flex-end">${av(m.l)}<span style="font-size:13px;color:var(--text2)">${m.l}</span></div>
+        </div>
+      </div>`).join('')}`).join('');
+}
+
+function getBestWorst(t) {
+  const d = DATA.alltime[t]; if(!d||!d.seasons_detail.length)return null;
+  const byPct=[...d.seasons_detail].sort((a,b)=>b.pct-a.pct||b.pf-a.pf);
+  const byPf=[...d.seasons_detail].sort((a,b)=>b.pf-a.pf);
+  const byLoss=[...d.seasons_detail].sort((a,b)=>a.pct-b.pct||a.pf-b.pf);
+  return{best:byPct[0],bestPf:byPf[0],worst:byLoss[0]};
+}
+
+function renderTeam() {
+  const t=document.getElementById('team-sel').value;
+  const d=DATA.alltime[t]; if(!d)return;
+  const sb=getBestWorst(t);
+  const maxWk=Math.max(...Object.values(d.wins_by_week||{}).concat([1]));
+  const avgW=(d.reg_w/Math.max(d.seasons_detail.length,1)).toFixed(2);
+  const avgL=(d.reg_l/Math.max(d.seasons_detail.length,1)).toFixed(2);
+  const champBadge=d.champs>0?`<span class="badge badge-gold"><i class="ti ti-trophy" style="font-size:9px"></i> ${d.champs}× Champ</span>`:'';
+  const runnerBadge=d.runner_ups>0?`<span class="badge" style="background:#2a0f1e;color:var(--pink);border-color:#7a2050">${d.runner_ups}× Runner-up</span>`:'';
+
+  document.getElementById('team-out').innerHTML=`
+    <div class="team-hdr">
+      ${av(t,'lg')}
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-family:var(--font-display);font-size:22px;font-weight:800;letter-spacing:.04em;text-transform:uppercase">${t}</span>
+          ${champBadge}${runnerBadge}
+        </div>
+        <div class="stat-pills">
+          <div class="sp">Reg season: <span>${d.reg_w}-${d.reg_l} (${d.reg_pct})</span></div>
+          <div class="sp">Playoffs: <span>${d.playoff_w}-${d.playoff_l} (${d.playoff_pct})</span></div>
+          <div class="sp">Playoff apps: <span>${d.playoff_apps}</span></div>
+          <div class="sp">Total games: <span>${d.total_games}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="g4">
+      <div class="metric"><span class="label">Most pts (reg season)</span><div class="metric-val gold">${d.best_score}</div><div class="metric-sub">vs ${d.best_opp}</div></div>
+      <div class="metric"><span class="label">Fewest pts</span><div class="metric-val red">${d.worst_score}</div><div class="metric-sub">vs ${d.worst_opp}</div></div>
+      <div class="metric"><span class="label">Total pts scored</span><div class="metric-val">${d.total_pf.toLocaleString()}</div></div>
+      <div class="metric"><span class="label">Pts per game</span><div class="metric-val">${d.ppg}</div></div>
+      <div class="metric"><span class="label">Avg wins/season</span><div class="metric-val green">${avgW}</div></div>
+      <div class="metric"><span class="label">Avg losses/season</span><div class="metric-val red">${avgL}</div></div>
+      <div class="metric"><span class="label">Championships</span><div class="metric-val gold">${d.champs}</div></div>
+      <div class="metric"><span class="label">Runner-ups</span><div class="metric-val">${d.runner_ups}</div></div>
+    </div>
+    ${sb?`<div class="g2" style="margin-bottom:1rem">
+      <div>
+        <h2 style="margin-bottom:.65rem">Best & worst seasons</h2>
+        <div class="sb-grid">
+          <div class="sb-card"><span class="label">Best record</span><div class="sb-year">${sb.best.year}</div><div class="sb-rec" style="color:var(--green)">${sb.best.w}-${sb.best.l} (${(sb.best.pct*100).toFixed(1)}%)</div><div class="sb-detail">${sb.best.pf.toFixed(1)} pts · ${sb.best.result==='Champion'?'<span style="color:var(--gold)">Champion</span>':sb.best.result}</div></div>
+          <div class="sb-card"><span class="label">Most pts scored</span><div class="sb-year">${sb.bestPf.year}</div><div class="sb-rec">${sb.bestPf.w}-${sb.bestPf.l}</div><div class="sb-detail" style="color:var(--gold)">${sb.bestPf.pf.toFixed(1)} pts</div></div>
+          <div class="sb-card"><span class="label">Worst record</span><div class="sb-year" style="color:var(--red)">${sb.worst.year}</div><div class="sb-rec" style="color:var(--red)">${sb.worst.w}-${sb.worst.l} (${(sb.worst.pct*100).toFixed(1)}%)</div><div class="sb-detail">${sb.worst.pf.toFixed(1)} pts</div></div>
+          <div class="sb-card"><span class="label">Seasons played</span><div class="sb-year">${d.seasons_detail.length}</div><div class="sb-detail">${d.seasons_detail[0]?.year}–${d.seasons_detail[d.seasons_detail.length-1]?.year}</div></div>
+        </div>
+      </div>
+      <div>
+        <h2 style="margin-bottom:.65rem">Wins by week</h2>
+        <div class="card" style="padding:.85rem">
+          <div class="wk-bars">
+            ${Array.from({length:14},(_,i)=>i+1).map(wk=>{const cnt=d.wins_by_week[wk]||0;return`
+              <div class="wk-col">
+                <div class="wk-cnt">${cnt}</div>
+                <div class="wk-fill" style="height:${maxWk>0?Math.max(3,(cnt/maxWk*52)).toFixed(0):3}px;background:${tc(t)}"></div>
+                <div class="wk-lbl">${wk}</div>
+              </div>`}).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`:''}
+    <div class="g2">
+      <div class="card">
+        <h2>H2H — regular season</h2>
+        ${Object.entries(d.h2h_reg_str||{}).sort((a,b)=>a[0].localeCompare(b[0])).map(([opp,rec])=>`
+          <div class="h2h-row">
+            <div style="display:flex;align-items:center;gap:8px">${av(opp)}<span style="font-size:12px">${opp}</span></div>
+            <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:${recColor(rec)}">${rec}</div>
+          </div>`).join('')||'<div style="color:var(--text3);font-size:12px">No data.</div>'}
+      </div>
+      <div class="card">
+        <h2>H2H — playoffs</h2>
+        ${Object.entries(d.h2h_playoff_str||{}).sort((a,b)=>a[0].localeCompare(b[0])).map(([opp,rec])=>`
+          <div class="h2h-row">
+            <div style="display:flex;align-items:center;gap:8px">${av(opp)}<span style="font-size:12px">${opp}</span></div>
+            <div style="font-family:var(--font-display);font-size:13px;font-weight:700;color:${recColor(rec)}">${rec}</div>
+          </div>`).join('')||'<div style="color:var(--text3);font-size:12px">No playoff matchups.</div>'}
+        <div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);font-size:11px;color:var(--text2)">
+          Overall: <span style="color:var(--text);font-family:var(--font-display);font-weight:700">${d.playoff_w}-${d.playoff_l} (${d.playoff_pct})</span>
+        </div>
+      </div>
+    </div>
+    <div class="card no-pad" style="overflow:hidden">
+      <div style="padding:1rem"><h2 style="margin-bottom:0">Season by season</h2></div>
+      <table><thead><tr><th>Season</th><th>W-L</th><th>Win %</th><th>Pts for</th><th>Pts against</th><th>Result</th></tr></thead>
+      <tbody>${d.seasons_detail.map(s=>{
+        const rCls={Champion:'pr-champion','Runner-up':'pr-runner',Yes:'pr-yes',No:'pr-no'}[s.result]||'pr-no';
+        const rLabel={Champion:'<i class="ti ti-trophy" style="font-size:10px"></i> Champion','Runner-up':'Finalist',Yes:'Playoffs',No:'Missed'}[s.result]||s.result;
+        const rowCls=s.result==='Champion'?'yr-champion':s.result==='Runner-up'?'yr-runner':'';
+        return `<tr class="${rowCls}"><td style="font-family:var(--font-display);font-weight:700">${s.year}</td>
+          <td style="font-family:var(--font-display);font-weight:700;color:${s.w>s.l?'var(--green)':s.w<s.l?'var(--red)':'var(--text2)'}">${s.w}-${s.l}</td>
+          <td style="color:var(--text2)">${(s.pct*100).toFixed(1)}%</td>
+          <td>${s.pf.toFixed(1)}</td><td style="color:var(--text2)">${s.pa.toFixed(1)}</td>
+          <td class="${rCls}">${rLabel}</td></tr>`;
+      }).join('')}</tbody></table>
+    </div>`;
+}
+
+function renderH2H() {
+  const t1=document.getElementById('h2h-t1').value;
+  const t2=document.getElementById('h2h-t2').value;
+  if(t1===t2){document.getElementById('h2h-out').innerHTML='<div style="color:var(--text3);font-size:13px">Select two different teams.</div>';return;}
+  const d1=DATA.alltime[t1], d2=DATA.alltime[t2];
+
+  // Collect all matchups from schedules
+  const meetings = [];
+  for (const [yr, weeks] of Object.entries(DATA.scheduleByYear)) {
+    for (const [wk, games] of Object.entries(weeks)) {
+      for (const m of games) {
+        if ((m.w===t1&&m.l===t2)||(m.w===t2&&m.l===t1)) {
+          meetings.push({...m,week:parseInt(wk),year:parseInt(yr)});
+        }
+      }
+    }
+  }
+  meetings.sort((a,b)=>a.year*100+a.week-(b.year*100+b.week));
+  let w1=0,w2=0;
+  meetings.forEach(m=>{if(m.w===t1)w1++;else w2++;});
+  const total=meetings.length||1;
+  const regRec = d1?.h2h_reg_str?.[t2] || '—';
+  const plRec = d1?.h2h_playoff_str?.[t2] || '—';
+
+  document.getElementById('h2h-out').innerHTML=`
+    <div class="g2">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:.85rem">
+          <div style="text-align:center;flex:1">${av(t1,'md')}<div style="font-family:var(--font-display);font-size:24px;font-weight:800;color:var(--gold);margin-top:4px">${w1}</div><div style="font-size:11px;color:var(--text2)">${t1}</div></div>
+          <div style="color:var(--text3);font-family:var(--font-display);font-weight:700;font-size:13px">VS</div>
+          <div style="text-align:center;flex:1">${av(t2,'md')}<div style="font-family:var(--font-display);font-size:24px;font-weight:800;color:var(--text);margin-top:4px">${w2}</div><div style="font-size:11px;color:var(--text2)">${t2}</div></div>
+        </div>
+        <div style="height:5px;border-radius:3px;background:var(--bg3);overflow:hidden;margin-bottom:.85rem">
+          <div style="height:100%;border-radius:3px;background:var(--gold);width:${(w1/total*100).toFixed(0)}%"></div>
+        </div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:.75rem">Showing ${meetings.length} matchup${meetings.length!==1?'s':''} from all available seasons</div>
+        ${meetings.slice(-20).map(m=>`
+          <div style="display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:12px;color:${m.w===t1?'var(--gold)':'var(--text2)'};flex:1;font-weight:${m.w===t1?'600':'400'}">${t1}</span>
+            <span style="font-family:var(--font-display);font-size:14px;font-weight:700;min-width:90px;text-align:center">
+              <span style="color:${m.w===t1?'var(--gold)':'var(--text3)'}">${(m.w===t1?m.ws:m.ls).toFixed(1)}</span>
+              <span style="color:var(--text3)"> – </span>
+              <span style="color:${m.w===t2?'var(--gold)':'var(--text3)'}">${(m.w===t2?m.ws:m.ls).toFixed(1)}</span>
+            </span>
+            <span style="font-size:12px;color:${m.w===t2?'var(--gold)':'var(--text2)'};flex:1;text-align:right;font-weight:${m.w===t2?'600':'400'}">${t2}</span>
+            <span style="font-size:10px;color:var(--text3);min-width:55px;text-align:right;font-family:var(--font-display);font-weight:600">${m.year} W${m.week}</span>
+          </div>`).join('')}
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:.85rem">
+          <h2>All-time regular season</h2>
+          <div style="display:flex;justify-content:space-between;font-size:12px">
+            <span style="color:var(--text2)">${t1} record vs ${t2}</span>
+            <span style="font-family:var(--font-display);font-size:16px;font-weight:700;color:${recColor(regRec)}">${regRec}</span>
+          </div>
+        </div>
+        <div class="card">
+          <h2>All-time playoff</h2>
+          <div style="display:flex;justify-content:space-between;font-size:12px">
+            <span style="color:var(--text2)">${t1} record vs ${t2}</span>
+            <span style="font-family:var(--font-display);font-size:16px;font-weight:700;color:${recColor(plRec)}">${plRec}</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderOdds() {
+  const { alltime, currentYear, seasons } = DATA;
+  const curSeason = seasons[currentYear] || {};
+  const sorted = Object.entries(curSeason).filter(([t])=>CURRENT_TEAMS.includes(t)).sort((a,b)=>(b[1].w-b[1].l)-(a[1].w-a[1].l)||(b[1].pf-a[1].pf));
+
+  // Generate fake-but-realistic odds from current standings
+  // Top 4 seeds get playoff matchups, moneylines derived from win% gap
+  const playoff_matchups = [];
+  if (sorted.length >= 8) {
+    [[0,7],[1,6],[2,5],[3,4]].forEach(([fi,di]) => {
+      const [ft,fd]=sorted[fi], [dt,dd]=sorted[di];
+      const favWpct = fd.w/(fd.w+fd.l+0.001);
+      const dogWpct = dd.w/(dd.w+dd.l+0.001);
+      const edge = Math.round((favWpct - dogWpct) * 200);
+      const ml_fav = `-${110+Math.max(0,edge*3)}`;
+      const ml_dog = `+${90+Math.max(0,edge*3)}`;
+      const spread = -Math.round((edge/10)*2)/2;
+      const ou = Math.round((fd.pf+dd.pf)/(fd.w+fd.l+dd.w+dd.l+0.001)*2*10)/10;
+      playoff_matchups.push({fav:ft,dog:dt,mf:ml_fav,md:ml_dog,spread,ou});
+    });
+  }
+
+  document.getElementById('odds-board').innerHTML = playoff_matchups.length
+    ? playoff_matchups.map(o=>`
+      <div style="display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div style="flex:1"><div style="display:flex;align-items:center;gap:7px;margin-bottom:3px">${av(o.fav)}<span style="font-size:13px;font-weight:500">${o.fav}</span></div>
+          <div style="font-size:11px;color:var(--text2);padding-left:33px">vs ${o.dog}</div></div>
+        <div style="display:flex;gap:5px;align-items:center">
+          <div class="op fav">${o.mf}</div><div class="op dog">${o.md}</div>
+          <div class="op fav">${o.spread>0?'+':''}${o.spread}</div>
+          <div class="op dog" style="min-width:52px">${o.ou}</div>
+        </div>
+      </div>`).join('')
+    : '<div style="color:var(--text2);font-size:12px;padding:.5rem 0">Playoff matchups will appear here once seeding is set.</div>';
+
+  // Championship futures from standings
+  const fut = sorted.slice(0,6).map(([ t,d],i) => {
+    const odds = ['+150','+220','+350','+500','+750','+1100'][i] || '+1500';
+    return {t,o:odds};
+  });
+  document.getElementById('futures').innerHTML = fut.map((f,i) => `
+    <div class="metric" style="${i===0?'border-color:var(--gold-dim)':''}">
+      <span class="label">${i===0?'<span style="color:var(--gold)">Favorite</span>':'Championship odds'}</span>
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px">${av(f.t)}<span style="font-size:13px;font-weight:500">${f.t}</span></div>
+      <div class="metric-val gold">${f.o}</div>
+    </div>`).join('');
+
+  // Playoff win % all-time
+  const ppct = Object.entries(alltime)
+    .filter(([t])=>CURRENT_TEAMS.includes(t)&&(alltime[t].playoff_w+alltime[t].playoff_l)>0)
+    .map(([t,d])=>({name:t,pct:d.playoff_w/(d.playoff_w+d.playoff_l)*100}))
+    .sort((a,b)=>b.pct-a.pct);
+  const mx = ppct[0]?.pct||1;
+  document.getElementById('playoff-pct').innerHTML = ppct.map(t => `
+    <div class="pfbar-row"><div class="pfbar-label">${t.name}</div>
+    <div class="pfbar-bg"><div class="pfbar-fill" style="width:${(t.pct/mx*100).toFixed(1)}%;background:${t.pct>55?'var(--green)':t.pct>40?'#EF9F27':'var(--red)'}"></div></div>
+    <div class="pfbar-val">${t.pct.toFixed(1)}%</div></div>`).join('');
+}
+
+function renderHistory() {
+  const { champs, alltime } = DATA;
+  const champCounts={};
+  champs.forEach(c=>{if(CURRENT_TEAMS.includes(c.winner)){champCounts[c.winner]=(champCounts[c.winner]||0)+1;}});
+  const byC=CURRENT_TEAMS.map(t=>({name:t,c:champCounts[t]||0})).sort((a,b)=>b.c-a.c);
+  document.getElementById('hist-champs').innerHTML=byC.map(t=>`
+    <div class="champ-row">
+      <div style="display:flex;align-items:center;gap:8px;flex:1">${av(t.name)}<span style="font-size:12px">${t.name}</span></div>
+      <div style="display:flex;gap:3px">${Array(t.c).fill(0).map(()=>`<i class="ti ti-trophy" style="font-size:13px;color:var(--gold)"></i>`).join('')||'<span style="color:var(--text3);font-size:11px">—</span>'}</div>
+      <span style="font-family:var(--font-display);font-weight:700;color:${t.c>0?'var(--gold)':'var(--text3)'};min-width:24px;text-align:right">${t.c}×</span>
+    </div>`).join('');
+
+  const wpct=Object.entries(alltime).filter(([t])=>CURRENT_TEAMS.includes(t)).map(([t,d])=>({name:t,pct:d.reg_pct*100})).sort((a,b)=>b.pct-a.pct);
+  const mx=wpct[0]?.pct||1;
+  document.getElementById('hist-winpct').innerHTML=wpct.map(t=>`
+    <div class="pfbar-row"><div class="pfbar-label">${t.name}</div>
+    <div class="pfbar-bg"><div class="pfbar-fill" style="width:${(t.pct/mx*100).toFixed(1)}%;background:${tc(t.name)}"></div></div>
+    <div class="pfbar-val">${t.pct.toFixed(1)}%</div></div>`).join('');
+
+  const pa=Object.entries(alltime).filter(([t])=>CURRENT_TEAMS.includes(t)).map(([t,d])=>({name:t,apps:d.playoff_apps})).sort((a,b)=>b.apps-a.apps);
+  document.getElementById('hist-playoffs').innerHTML=pa.map(t=>`
+    <div class="pfbar-row"><div class="pfbar-label">${t.name}</div>
+    <div class="pfbar-bg"><div class="pfbar-fill" style="width:${(t.apps/(pa[0]?.apps||1)*100).toFixed(0)}%;background:${tc(t.name)}"></div></div>
+    <div class="pfbar-val">${t.apps}</div></div>`).join('');
+
+  // Single-game records computed from real data
+  let topScore={score:0,team:'',opp:'',year:0,week:0};
+  let lowScore={score:9999,team:'',opp:'',year:0,week:0};
+  let bigMargin={margin:0,w:'',l:'',year:0,week:0};
+  let smallMargin={margin:9999,w:'',l:'',year:0,week:0};
+  for (const [yr,weeks] of Object.entries(DATA.scheduleByYear)) {
+    for (const [wk,games] of Object.entries(weeks)) {
+      for (const m of games) {
+        if(m.ws>topScore.score){topScore={score:m.ws,team:m.w,opp:m.l,year:parseInt(yr),week:parseInt(wk)};}
+        if(m.ls<lowScore.score){lowScore={score:m.ls,team:m.l,opp:m.w,year:parseInt(yr),week:parseInt(wk)};}
+        const margin=m.ws-m.ls;
+        if(margin>bigMargin.margin){bigMargin={margin,w:m.w,l:m.l,year:parseInt(yr),week:parseInt(wk)};}
+        if(margin<smallMargin.margin){smallMargin={margin,w:m.w,l:m.l,year:parseInt(yr),week:parseInt(wk)};}
+      }
+    }
+  }
+  document.getElementById('hist-records').innerHTML=[
+    [`Most pts (reg season)`,`${topScore.team} — ${topScore.score} (${topScore.year} Wk${topScore.week})`,'var(--gold)'],
+    [`Fewest pts (reg season)`,`${lowScore.team} — ${lowScore.score} (${lowScore.year} Wk${lowScore.week})`,'var(--red)'],
+    [`Biggest margin`,`${bigMargin.w} over ${bigMargin.l} — ${bigMargin.margin.toFixed(2)} (${bigMargin.year})`,''],
+    [`Smallest margin`,`${smallMargin.w} over ${smallMargin.l} — ${smallMargin.margin.toFixed(2)} (${smallMargin.year})`,''],
+    [`Best regular season`,`${(()=>{let b={w:0,l:0,t:'',y:0};for(const[yr,s]of Object.entries(DATA.seasons)){for(const[t,d]of Object.entries(s)){if(d.w>b.w||(d.w===b.w&&d.l<b.l)){b={w:d.w,l:d.l,t,y:yr};}}}return `${b.t} — ${b.w}-${b.l}, ${b.y}`})()} `,'var(--gold)'],
+    [`Most all-time wins`,`${Object.entries(alltime).sort((a,b)=>b[1].reg_w-a[1].reg_w)[0]?.[0]} — ${Object.entries(alltime).sort((a,b)=>b[1].reg_w-a[1].reg_w)[0]?.[1].reg_w}`,''],
+    [`Most all-time pts`,`${Object.entries(alltime).sort((a,b)=>b[1].total_pf-a[1].total_pf)[0]?.[0]} — ${Object.entries(alltime).sort((a,b)=>b[1].total_pf-a[1].total_pf)[0]?.[1].total_pf.toLocaleString()}`,''],
+    [`Most playoff appearances`,`${Object.entries(alltime).sort((a,b)=>b[1].playoff_apps-a[1].playoff_apps)[0]?.[0]} — ${Object.entries(alltime).sort((a,b)=>b[1].playoff_apps-a[1].playoff_apps)[0]?.[1].playoff_apps}`,''],
+  ].map(([l,v,c])=>`
+    <div class="champ-row"><span style="font-size:11px;color:var(--text2);flex:1">${l}</span>
+    <span style="font-size:12px;font-weight:500;color:${c||'var(--text)'}">${v}</span></div>`).join('');
+
+  document.getElementById('hist-full-champs').innerHTML=`
+    <table><thead><tr><th>Year</th><th>Champion</th><th>Runner-up</th><th>Score</th></tr></thead>
+    <tbody>${champs.slice().reverse().map(c=>`
+      <tr class="${CURRENT_TEAMS.includes(c.winner)?'yr-champion':''}">
+        <td style="font-family:var(--font-display);font-weight:700">${c.year}</td>
+        <td><div style="display:flex;align-items:center;gap:8px">${av(c.winner)}<span style="font-family:var(--font-display);font-weight:700;color:var(--gold)">${c.winner}</span></div></td>
+        <td><div style="display:flex;align-items:center;gap:8px">${av(c.loser)}<span>${c.loser}</span></div></td>
+        <td style="font-family:var(--font-display);font-weight:700">${c.wscore.toFixed(2)} – ${c.lscore.toFixed(2)}</td>
+      </tr>`).join('')}
+    </tbody></table>`;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  BOOTSTRAP — Fetch, process, render
+// ══════════════════════════════════════════════════════════════════════════════
+async function init() {
+  const syncEl = document.getElementById('sync-status');
+  try {
+    syncEl.textContent = 'Fetching data from Google Sheets…';
+    syncEl.className = 'sync-badge';
+
+    // Fetch both tabs in parallel
+    const [regRows, playoffRows] = await Promise.all([
+      fetchSheetCSV(TABS.regular_season),
+      fetchSheetCSV(TABS.playoffs),
+    ]);
+
+    if (regRows.length === 0) throw new Error(`No rows found in "${TABS.regular_season}" tab. Check tab name spelling.`);
+
+    // Process into structured data
+    const processed = processData(regRows, playoffRows);
+    DATA = { ...DATA, ...processed, lastUpdated: new Date() };
+
+    // Populate dropdowns
+    const seasons = document.getElementById('season-sel');
+    seasons.innerHTML = '';
+    DATA.availableYears.forEach(yr => {
+      const o = document.createElement('option');
+      o.value = yr; o.textContent = yr; seasons.appendChild(o);
+    });
+
+    const schedYr = document.getElementById('sched-year');
+    schedYr.innerHTML = '';
+    DATA.availableYears.forEach(yr => {
+      const o = document.createElement('option'); o.value = yr; o.textContent = yr; schedYr.appendChild(o);
+    });
+
+    const teamSel = document.getElementById('team-sel');
+    teamSel.innerHTML = '';
+    CURRENT_TEAMS.filter(t => DATA.alltime[t]).forEach(t => {
+      const o = document.createElement('option'); o.value = t; o.textContent = t; teamSel.appendChild(o);
+    });
+
+    ['h2h-t1','h2h-t2'].forEach((id,i) => {
+      const sel = document.getElementById(id); sel.innerHTML = '';
+      CURRENT_TEAMS.filter(t=>DATA.alltime[t]).forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;sel.appendChild(o);});
+      sel.value = CURRENT_TEAMS.filter(t=>DATA.alltime[t])[i] || '';
+    });
+
+    // Render all pages
+    renderHome();
+    renderOdds();
+    renderStandings();
+    initSchedWks(); renderSched();
+    renderTeam();
+    renderH2H();
+    renderHistory();
+
+    const ts = DATA.lastUpdated.toLocaleTimeString();
+    syncEl.textContent = `✓ Live from Google Sheets · Updated ${ts}`;
+    syncEl.className = 'sync-badge ok';
+    document.getElementById('standings-sync').textContent = `Live data · ${ts}`;
+
+  } catch (err) {
+    console.error(err);
+    syncEl.textContent = `⚠ Sync error — see below`;
+    syncEl.className = 'sync-badge err';
+
+    const errHTML = `<div class="error-box">
+      <strong>Could not load data from Google Sheets.</strong><br><br>
+      Error: ${err.message}<br><br>
+      <strong>To fix this:</strong><br>
+      1. Open your Google Sheet<br>
+      2. Go to <strong>File → Share → Publish to web</strong><br>
+      3. Set format to <strong>CSV</strong>, click <strong>Publish</strong><br>
+      4. Make sure the tab names in this file match your actual tab names exactly:<br>
+      &nbsp;&nbsp;&nbsp;• <code>${TABS.regular_season}</code><br>
+      &nbsp;&nbsp;&nbsp;• <code>${TABS.playoffs}</code><br><br>
+      Current Sheet ID: <code>${SHEET_ID}</code>
+    </div>`;
+    document.getElementById('home-standings').innerHTML = errHTML;
+    document.getElementById('stbl-body').innerHTML = `<tr><td colspan="7">${errHTML}</td></tr>`;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
